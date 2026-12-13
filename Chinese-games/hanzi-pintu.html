@@ -4,10 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>汉字拼图 - 中文学习小游戏</title>
-<!-- CloudBase SDK：defer 异步加载，绝不阻塞游戏交互；游戏自身脚本同步绑定，加载即可点击 -->
+<!-- 排行榜数据层：Supabase（无旧云端依赖） -->
 <script src="../leaderboard.js"></script>
-<script src="../cloudbase-bridge.js"></script>
-<script defer src="lib/cloudbase.full.js"></script>
+<script src="../supabase-bridge.js"></script>
 <script src="../content.js?v=4"></script>
 <style>
   :root{
@@ -767,10 +766,10 @@ function initCloud(){
   var tries=0;
   var iv=setInterval(function(){
     tries++;
-    if(typeof window.cloudbase==='undefined'){ if(tries>40){ clearInterval(iv); _cloudFail('sdk'); } return; }
+    if(typeof window.SupaBridge==='undefined'){ if(tries>40){ clearInterval(iv); _cloudFail('sdk'); } return; }
     clearInterval(iv);
     try{
-      var app=window.cloudbase.init({ env:ENV_ID, accessKey:ACCESS_KEY });
+      var app=window.SupaBridge.init({ env:ENV_ID, accessKey:ACCESS_KEY });
       app.auth().signInAnonymously().then(function(){
         _tcb=app; _db=app.database(); _cloudReady=true;
         $('lbStatus').textContent='已连接';

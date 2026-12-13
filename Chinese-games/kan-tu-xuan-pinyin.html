@@ -7,10 +7,9 @@
 <meta http-equiv="Expires" content="0" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
 <title>看图选拼音 · 中文教学互动游戏</title>
-<!-- CloudBase SDK：defer 异步加载，绝不阻塞游戏交互；游戏自身脚本在下方以普通脚本运行，加载即绑定点击 -->
+<!-- 排行榜数据层：Supabase（无旧云端依赖） -->
 <script src="../leaderboard.js"></script>
-<script src="../cloudbase-bridge.js"></script>
-<script defer src="lib/cloudbase.full.js"></script>
+<script src="../supabase-bridge.js"></script>
 <script src="../content.js?v=4"></script>
 <style>
   /* ===== Element UI 蓝白主题（与作品集站点一致） ===== */
@@ -366,8 +365,8 @@
  * 看图选拼音 —— 自包含稳健版
  * 设计要点：
  *  1) 游戏核心（HTML 属性 onclick + 本脚本）同步绑定，加载即可点击，绝不依赖云端 SDK。
- *  2) CloudBase SDK（lib/cloudbase.full.js）以 defer 异步加载，就绪后由 initCloud() 接管
- *     实时存分 + 实时擂台；即使云端不可用，游戏照常可玩（最高分存 localStorage）。
+ *  2) 排行榜数据层走 Supabase（supabase-bridge.js + leaderboard.js）；即使网络不可用，
+ *     游戏照常可玩（最高分存 localStorage）。
  *  3) 配色严格使用 Element UI 蓝白主题变量，与作品集站点一致。
  * ========================================================================= */
 /* 注意：本游戏全部函数均为全局声明，供 HTML 内联 onclick 直接调用（与原游戏可用模式一致）。
@@ -712,9 +711,9 @@ function launchConfetti(){
 function initCloud(){
   if(tcb)return;
   var wait=function(){
-    if(window.cloudbase){
+    if(window.SupaBridge){
       try{
-        tcb=window.cloudbase.init({env:ENV_ID,region:'ap-shanghai',accessKey:ACCESS_KEY,auth:{detectSessionInUrl:true}});
+        tcb=window.SupaBridge.init({env:ENV_ID,region:'ap-shanghai',accessKey:ACCESS_KEY,auth:{detectSessionInUrl:true}});
         var auth=(typeof tcb.auth==='function')?tcb.auth():tcb.auth;
         auth.signInAnonymously().then(function(r){
           if(r&&r.error)throw new Error((r.error&&(r.error.message||r.error.description))||'匿名登录失败');
@@ -729,12 +728,12 @@ function initCloud(){
     else{cloudFail(new Error('SDK 未加载'));}
   };
   var waitStart=Date.now();
-  if(!window.cloudbase)setTimeout(wait,80);else wait();
+  if(!window.SupaBridge)setTimeout(wait,80);else wait();
 }
 function cloudFail(e){
   cloudReady=false;var ds=$('lbStatus');if(ds){ds.textContent='云端不可用';ds.className='status warn';}
   var lb=$('liveboard');if(lb)lb.innerHTML='<div class="lb-empty">云端暂不可用，成绩仅存本地</div>';
-  console.warn('cloudbase',e);
+  console.warn('supabase',e);
 }
 function saveScoreCloud(){
   if(!cloudReady||!db)return;

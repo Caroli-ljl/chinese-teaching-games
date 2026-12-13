@@ -134,7 +134,7 @@ h1{font-size:clamp(22px,5vw,32px);margin:6px 0 2px;text-align:center;
   .gtb-end:hover{background:#ffe6e6}
 </style>
 <script src="../leaderboard.js"></script>
-<script src="../cloudbase-bridge.js"></script>
+<script src="../supabase-bridge.js"></script>
 <script src="../config.js"></script>
 </head>
 <body>
@@ -349,7 +349,6 @@ h1{font-size:clamp(22px,5vw,32px);margin:6px 0 2px;text-align:center;
 <div class="toast" id="toast"></div>
 <div class="comboPop" id="comboPop"></div>
 
-<script src="lib/cloudbase.full.js"></script>
 <script src="../content.js?v=4"></script>
 <script>
 // ===== 分单元生字词库（国际中文教学常见课文单元，规范拼音含声调）=====
@@ -865,7 +864,7 @@ $('#rankBtn').addEventListener('click',()=>{ viewHistory(); rankOverlay.classLis
 $('#rankClose').addEventListener('click',()=>rankOverlay.classList.remove('show'));
 $('#rankClear').addEventListener('click',()=>{ localStorage.removeItem('hum_pk_history'); viewHistory(); toastMsg('战绩已清空'); });
 
-// ===== CloudBase 云端：实时联机对战 + 战绩沉淀 + 学情数据 =====
+// ===== Supabase 云端：实时联机对战 + 战绩沉淀 + 学情数据 =====
 const ENV_ID=window.ENV_ID || '__ENV_ID__'; // ← 来自站点根 config.js（占位兜底）
 let tcb=null, db=null, NICK=localStorage.getItem('hpm_nick')||'';
 const cloudDot=document.getElementById('cloudDot');
@@ -875,8 +874,8 @@ function initCloud(){
   if(cloudPromise) return cloudPromise;
   cloudPromise=(async()=>{
     try{
-      if(!window.cloudbase) throw new Error('CloudBase SDK 未加载（请确认 lib/cloudbase.full.js 存在）');
-      tcb=window.cloudbase.init({ env: ENV_ID });
+      if(!window.SupaBridge) return false;
+      tcb=window.SupaBridge.init({ env: ENV_ID });
       await tcb.auth().signInAnonymously();
       db=tcb.database();
       cloudReady=true;
@@ -884,7 +883,7 @@ function initCloud(){
     }catch(e){
       cloudReady=false;
       if(cloudDot){ cloudDot.textContent='☁️ 云端不可用'; cloudDot.className='status warn'; }
-      console.warn('cloudbase init',e);
+      console.warn('supabase init',e);
     }
     return cloudReady;
   })();
@@ -954,7 +953,7 @@ function startRoomPoll(){
 }
 async function openNet(){
   const name=$('#netName').value.trim()||'玩家';
-  if(!tcb || !cloudReady){ toastMsg('云端未连接或不可达，无法联机（请确认已填写 CloudBase 环境 ENV_ID、已开启匿名登录；或用电脑/手机浏览器打开）'); netOverlay.classList.remove('show'); return; }
+  if(!tcb || !cloudReady){ toastMsg('云端未连接或不可达，无法联机（请确认已填写 云端环境 ENV_ID、已开启匿名登录；或用电脑/手机浏览器打开）'); netOverlay.classList.remove('show'); return; }
   let room=$('#netRoom').value.trim().toUpperCase();
   net.isHost=!room; if(!room) room=genRoomCode();
   net.name=name; net.roomCode=room; net._joinedToast=false; net._decided=false;
